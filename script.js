@@ -1,6 +1,5 @@
-// script.js (Código Completo Atualizado)
 
-const API_BASE_URL = 'https://localhost:3000'; // Mantendo sua URL base
+const API_BASE_URL = 'https://localhost:3000'; 
 let currentView = 'login';
 let allEntitiesData = {
     clientes: [],
@@ -11,8 +10,6 @@ let allEntitiesData = {
 };
 let isEditing = false;
 let dataToEdit = null;
-// Variável removida pois o login é simulado. Em um cenário real, seria necessário.
-// let authToken = ''; 
 
 
 /**
@@ -50,7 +47,6 @@ function showView(viewName) {
     const clone = template.content.cloneNode(true);
     container.appendChild(clone);
     
-    // ➡️ LÓGICA EXPANDIDA PARA NOVAS ENTIDADES
     if (['clientes', 'veiculos', 'funcionarios', 'fabricantes', 'alugueis'].includes(viewName)) {
         fetchAndRenderData(viewName);
     }
@@ -110,7 +106,6 @@ function showForm(entity, data = null) {
 async function apiFetch(url, options = {}) {
     let attempts = 0;
     
-    // Garante que o método e headers sejam sempre configurados para JSON
     const fetchOptions = {
         ...options,
         headers: {
@@ -159,13 +154,11 @@ async function fetchAndRenderData(entity) {
     if (alertArea) alertArea.innerHTML = '';
 
     try {
-        // Ajuste no endpoint: usa o nome da entidade para a rota
         const endpoint = `${API_BASE_URL}/${entity}`;
         
         const data = await apiFetch(endpoint, { method: 'GET' });
         allEntitiesData[entity] = data; 
         
-        // Chama o filtro, que por sua vez chama o render
         filterData(entity); 
         
         showAlert(entity, `Dados de ${entity.toUpperCase()} carregados com sucesso.`, 'success');
@@ -185,7 +178,6 @@ function filterData(entity) {
     const rawData = allEntitiesData[entity];
     let filteredData = rawData;
 
-    // --- LÓGICA DE FILTRO EXPANDIDA ---
     if (entity === 'clientes') {
         const filterNome = document.getElementById('filter-nome')?.value.toLowerCase() || '';
         const filterCpf = document.getElementById('filter-cpf')?.value || '';
@@ -208,35 +200,29 @@ function filterData(entity) {
         });
         renderVeiculosTable(filteredData);
     
-    // ➡️ NOVO FILTRO PARA FUNCIONÁRIOS (Filtrar por nome/CPF)
     } else if (entity === 'funcionarios') {
         const filterAluguel = document.getElementById('filter-aluguel')?.value.toLowerCase() || '';
         
         filteredData = rawData.filter(item => {
             const matchesName = item.nome?.toLowerCase().includes(filterAluguel);
             const matchesCpf = item.cpf?.includes(filterAluguel);
-            // Assumindo que a API retorna 'nome' e 'cpf'
             return matchesName || matchesCpf; 
         });
         renderFuncionariosTable(filteredData); 
 
-    // ➡️ NOVO FILTRO PARA FABRICANTES (Filtrar por nome)
     } else if (entity === 'fabricantes') {
         const filterModelo = document.getElementById('filter-modelo')?.value.toLowerCase() || '';
         
         filteredData = rawData.filter(item => {
-            // Assumindo que o filtro de 'modelo' é na verdade um filtro de nome do fabricante
             return item.nome?.toLowerCase().includes(filterModelo);
         });
         renderFabricantesTable(filteredData);
     
-    // ➡️ NOVO FILTRO PARA ALUGUÉIS (Filtrar por nome/placa)
     } else if (entity === 'alugueis') {
         const filterModelo = document.getElementById('filter-modelo')?.value.toLowerCase() || '';
         const filterPlaca = document.getElementById('filter-placa')?.value.toUpperCase() || '';
         
         filteredData = rawData.filter(item => {
-            // Você precisará garantir que a API traga o nome do veículo (item.veiculoNome) e a placa (item.veiculoPlaca)
             const matchesVeiculo = item.veiculoNome?.toLowerCase().includes(filterModelo); 
             const matchesPlaca = item.veiculoPlaca?.toUpperCase().includes(filterPlaca);
             return matchesVeiculo && matchesPlaca;
@@ -248,7 +234,6 @@ function filterData(entity) {
     if (loadingMsgEl) loadingMsgEl.textContent = `${filteredData.length} ${entity} encontrados.`;
 }
 
-// --- FUNÇÕES DE RENDERIZAÇÃO EXISTENTES ---
 
 /**
  * @param {Array<object>} data 
@@ -312,7 +297,6 @@ function renderVeiculosTable(data) {
     `).join('');
 }
 
-// --- NOVAS FUNÇÕES DE RENDERIZAÇÃO ---
 
 /**
  * @param {Array<object>} data 
@@ -387,12 +371,10 @@ function renderAlugueisTable(data) {
     }
 
     tableBodyEl.innerHTML = data.map(aluguel => {
-        // Formatação de Datas
         const dataInicio = new Date(aluguel.dataInicio).toLocaleDateString();
         const dataFim = new Date(aluguel.dataFim).toLocaleDateString();
         const dataDevolucao = aluguel.dataDevolucao ? new Date(aluguel.dataDevolucao).toLocaleDateString() : 'Pendente';
         
-        // Determina se o aluguel está ativo ou finalizado
         const statusClass = aluguel.dataDevolucao ? 'text-success' : 'text-danger fw-bold';
         
         return `
@@ -418,7 +400,6 @@ function renderAlugueisTable(data) {
     }).join('');
 }
 
-// --- FUNÇÕES DE CRUD/AÇÃO (Existentes) ---
 
 async function handleLogin(event) {
     event.preventDefault();
@@ -451,10 +432,9 @@ async function handleCrudSubmit(event) {
     for (let [key, value] of formData.entries()) {
         if (key === 'Id' && (value === '' || value === '0')) continue; 
         
-        // Lógica de conversão de tipos (muito boa)
         if (key.includes('Id') || key === 'Ano' || key === 'KmInicial' || key === 'KmFinal') {
-            data[key] = parseInt(value, 10) || 0; // Garante que seja número
-        } else if (key === 'Quilometragem' || key === 'ValorDiaria' || key === 'ValorTotal') {
+            data[key] = parseInt(value, 10) || 0; 
+               } else if (key === 'Quilometragem' || key === 'ValorDiaria' || key === 'ValorTotal') {
             data[key] = parseFloat(value) || 0.0;
         } else {
             data[key] = value;
@@ -486,8 +466,6 @@ async function handleCrudSubmit(event) {
 function editEntity(entity, id) {
     const data = allEntitiesData[entity].find(item => item.id === id);
     if (data) {
-        // NOTA: Se o formulário para 'veiculos', 'funcionarios', etc. não existe, ele chamará showForm
-        // que por sua vez mostrará um alerta de "Formulário não implementado."
         showForm(entity, data);
     } else {
         showAlert(entity, `Dados do item ID ${id} não encontrados no cache.`, 'warning');
